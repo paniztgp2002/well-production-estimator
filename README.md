@@ -4,7 +4,7 @@ A virtual flow meter: an API that estimates how much oil a well produced today, 
 
 Built on real daily production data from the Equinor Volve field in the North Sea (2008 to 2016, 6 producing wells, about 8,000 well-days).
 
-**Live demo:** _add your Render URL here_ · **API docs:** `/docs`
+**Live demo:** https://well-production-estimator.onrender.com · **API docs:** https://well-production-estimator.onrender.com/docs
 
 ## The problem
 
