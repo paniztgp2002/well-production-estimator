@@ -1,0 +1,228 @@
+{
+  "chosen_model": "well_test_boosting_correction",
+  "split": {
+    "train": "2008-2014",
+    "validation_years": [
+      2012,
+      2013,
+      2014
+    ],
+    "test": "2015-2016",
+    "rows_test": 2574
+  },
+  "cleaning": {
+    "raw_rows": 15634,
+    "after_keeping_oil_producers": 9143,
+    "after_dropping_shut_in_days": 8011,
+    "after_dropping_bad_targets_and_hours": 7998,
+    "zero_readings_set_to_missing": {
+      "downhole_pressure": 1921,
+      "downhole_temperature": 1921,
+      "annulus_pressure": 855
+    },
+    "final_rows": 7998,
+    "wells": [
+      "15/9-F-1 C",
+      "15/9-F-11",
+      "15/9-F-12",
+      "15/9-F-14",
+      "15/9-F-15 D",
+      "15/9-F-5"
+    ],
+    "after_requiring_a_previous_well_test": 7992
+  },
+  "validation": {
+    "last_well_test": {
+      "mae_by_year": {
+        "2012": 68.1,
+        "2013": 57.0,
+        "2014": 46.5
+      },
+      "mean_mae": 57.2
+    },
+    "sensor_only_boosting": {
+      "mae_by_year": {
+        "2012": 522.2,
+        "2013": 362.8,
+        "2014": 607.3
+      },
+      "mean_mae": 497.4
+    },
+    "well_test_linear_correction": {
+      "mae_by_year": {
+        "2012": 69.2,
+        "2013": 57.4,
+        "2014": 43.5
+      },
+      "mean_mae": 56.7
+    },
+    "well_test_boosting_correction": {
+      "mae_by_year": {
+        "2012": 58.4,
+        "2013": 52.8,
+        "2014": 40.3
+      },
+      "mean_mae": 50.5
+    }
+  },
+  "test": [
+    {
+      "model": "last_well_test",
+      "mae": 41.7,
+      "rmse": 116.1,
+      "r2": 0.923,
+      "mae_pct_of_mean": 9.2,
+      "train_seconds": 0.0,
+      "latency_ms": 0.05
+    },
+    {
+      "model": "sensor_only_boosting",
+      "mae": 445.9,
+      "rmse": 588.8,
+      "r2": -0.983,
+      "mae_pct_of_mean": 98.0,
+      "train_seconds": 0.7,
+      "latency_ms": 5.15
+    },
+    {
+      "model": "well_test_linear_correction",
+      "mae": 39.0,
+      "rmse": 103.6,
+      "r2": 0.939,
+      "mae_pct_of_mean": 8.6,
+      "train_seconds": 0.0,
+      "latency_ms": 1.85
+    },
+    {
+      "model": "well_test_boosting_correction",
+      "mae": 41.8,
+      "rmse": 141.7,
+      "r2": 0.885,
+      "mae_pct_of_mean": 9.2,
+      "train_seconds": 0.1,
+      "latency_ms": 3.19
+    }
+  ],
+  "per_well_test": [
+    {
+      "well": "15/9-F-1 C",
+      "seen_in_training": true,
+      "test_days": 231,
+      "mae": 110.3,
+      "rmse": 163.1,
+      "r2": 0.21,
+      "mae_pct_of_mean": 34.2
+    },
+    {
+      "well": "15/9-F-11",
+      "seen_in_training": true,
+      "test_days": 613,
+      "mae": 79.3,
+      "rmse": 257.0,
+      "r2": 0.677,
+      "mae_pct_of_mean": 7.7
+    },
+    {
+      "well": "15/9-F-12",
+      "seen_in_training": true,
+      "test_days": 584,
+      "mae": 25.3,
+      "rmse": 72.8,
+      "r2": 0.89,
+      "mae_pct_of_mean": 6.0
+    },
+    {
+      "well": "15/9-F-14",
+      "seen_in_training": true,
+      "test_days": 556,
+      "mae": 8.2,
+      "rmse": 15.4,
+      "r2": 0.94,
+      "mae_pct_of_mean": 4.5
+    },
+    {
+      "well": "15/9-F-15 D",
+      "seen_in_training": true,
+      "test_days": 470,
+      "mae": 22.2,
+      "rmse": 50.5,
+      "r2": 0.003,
+      "mae_pct_of_mean": 13.0
+    },
+    {
+      "well": "15/9-F-5",
+      "seen_in_training": false,
+      "test_days": 120,
+      "mae": 30.0,
+      "rmse": 71.4,
+      "r2": -5.594,
+      "mae_pct_of_mean": 9.4
+    }
+  ],
+  "permutation_importance": [
+    {
+      "feature": "last_test_rate",
+      "mae_increase": 368.6
+    },
+    {
+      "feature": "on_stream_hours",
+      "mae_increase": 12.1
+    },
+    {
+      "feature": "choke_opening_pct_change",
+      "mae_increase": 4.0
+    },
+    {
+      "feature": "days_since_test",
+      "mae_increase": 1.2
+    },
+    {
+      "feature": "well",
+      "mae_increase": 0.0
+    },
+    {
+      "feature": "downhole_pressure",
+      "mae_increase": 0.0
+    },
+    {
+      "feature": "downhole_temperature",
+      "mae_increase": 0.0
+    },
+    {
+      "feature": "tubing_pressure_drop",
+      "mae_increase": 0.0
+    },
+    {
+      "feature": "annulus_pressure",
+      "mae_increase": 0.0
+    },
+    {
+      "feature": "choke_opening_pct",
+      "mae_increase": 0.0
+    },
+    {
+      "feature": "wellhead_pressure",
+      "mae_increase": 0.0
+    },
+    {
+      "feature": "wellhead_temperature",
+      "mae_increase": 0.0
+    },
+    {
+      "feature": "choke_pressure_drop",
+      "mae_increase": 0.0
+    },
+    {
+      "feature": "tubing_pressure_drop_change",
+      "mae_increase": -0.9
+    },
+    {
+      "feature": "wellhead_pressure_change",
+      "mae_increase": -1.2
+    },
+    {
+      "feature": "downhole_pressure_change",
+      "mae_increase": -1.5
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Well Production Estimator</title>
+<style>
+  body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: #f7f8fa; color: #1a1d23; margin: 0; }
+  main { max-width: 760px; margin: 48px auto; padding: 0 20px; }
+  h1 { margin: 0 0 6px; font-size: 28px; }
+  p.lead { color: #555; margin: 0 0 22px; line-height: 1.5; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  button { font: inherit; border: 1px solid #d6d9e0; background: #fff; padding: 7px 13px; border-radius: 999px; cursor: pointer; }
+  button.primary { background: #2952e3; color: #fff; border-color: #2952e3; padding: 9px 18px; }
+  textarea { width: 100%; box-sizing: border-box; height: 300px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; border: 1px solid #d6d9e0; border-radius: 10px; padding: 12px; }
+  .card { background: #fff; border: 1px solid #e3e6ec; border-radius: 12px; padding: 16px 18px; margin-top: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+  .label { font-size: 12px; text-transform: uppercase; color: #667; letter-spacing: .03em; }
+  .value { font-size: 20px; font-weight: 600; margin-top: 3px; }
+  .note { color: #667; font-size: 13px; margin-top: 10px; }
+  a { color: #2952e3; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Well Production Estimator</h1>
+  <p class="lead">Estimates a well's daily oil volume between well tests, from its sensors and its latest test, on real data from the Equinor Volve field. Pick a real day from the 2015 to 2016 test period (the model never trained on it) and compare with what was actually measured. <a href="/docs">API docs</a></p>
+  <div class="chips" id="examples"></div>
+  <textarea id="body" spellcheck="false"></textarea>
+  <p><button class="primary" id="run">Estimate</button></p>
+  <div id="out"></div>
+</main>
+<script>
+const changeCols = ["choke_opening_pct", "wellhead_pressure", "tubing_pressure_drop", "downhole_pressure"];
+const sensorCols = ["choke_opening_pct", "wellhead_pressure", "wellhead_temperature", "tubing_pressure_drop", "choke_pressure_drop", "downhole_pressure", "downhole_temperature", "annulus_pressure"];
+let actual = null;
+const r1 = v => v === null || v === undefined ? null : Math.round(v * 10) / 10;
+
+function toRequest(ex) {
+  const body = { well: ex.well, on_stream_hours: ex.on_stream_hours };
+  sensorCols.forEach(c => body[c] = r1(ex[c]));
+  const test = { oil_rate_per_hour: Math.round(ex.last_test_rate * 100) / 100, days_ago: ex.days_since_test };
+  changeCols.forEach(c => test[c] = ex[c] === null || ex[`${c}_change`] === null ? null : r1(ex[c] - ex[`${c}_change`]));
+  body.last_test = test;
+  return body;
+}
+
+async function loadExamples() {
+  const rows = await (await fetch("/examples")).json();
+  const box = document.getElementById("examples");
+  rows.forEach((ex, i) => {
+    const b = document.createElement("button");
+    b.textContent = `${ex.well}, ${ex.date}`;
+    b.onclick = () => { document.getElementById("body").value = JSON.stringify(toRequest(ex), null, 2); actual = ex.oil_volume; run(); };
+    box.appendChild(b);
+    if (i === 0) b.click();
+  });
+}
+
+async function run() {
+  const out = document.getElementById("out");
+  let body;
+  try { body = JSON.parse(document.getElementById("body").value); } catch { out.innerHTML = '<div class="card">Invalid JSON.</div>'; return; }
+  const res = await fetch("/estimate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const d = await res.json();
+  if (!res.ok) { out.innerHTML = `<div class="card">Error: ${JSON.stringify(d.detail)}</div>`; return; }
+  const measured = actual === null ? "n/a" : `${actual.toFixed(1)} Sm3`;
+  out.innerHTML = `<div class="card"><div class="grid">
+    <div><div class="label">Model estimate</div><div class="value">${d.estimated_oil_volume} Sm3</div></div>
+    <div><div class="label">Last test only</div><div class="value">${d.last_test_only_estimate} Sm3</div></div>
+    <div><div class="label">Actually measured</div><div class="value">${measured}</div></div>
+    <div><div class="label">Correction factor</div><div class="value">${d.correction_factor}</div></div>
+    <div><div class="label">Latency</div><div class="value">${d.latency_ms} ms</div></div>
+  </div><div class="note">Model: ${d.model}${d.known_well ? "" : " · this well was not in the training data"}</div></div>`;
+}
+
+document.getElementById("run").onclick = () => { actual = null; run(); };
+loadExamples();
+</script>
+</body>
+</html>

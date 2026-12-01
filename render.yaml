@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: well-production-estimator
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
