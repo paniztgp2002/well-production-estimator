@@ -53,7 +53,7 @@ async function loadExamples() {
     b.textContent = `${ex.well}, ${ex.date}`;
     b.onclick = () => { document.getElementById("body").value = JSON.stringify(toRequest(ex), null, 2); actual = ex.oil_volume; run(); };
     box.appendChild(b);
-    if (i === 0) b.click();
+    if (ex.well === "15/9-F-12" && !box.dataset.started) { box.dataset.started = "1"; b.click(); }
   });
 }
 
@@ -74,7 +74,9 @@ async function run() {
   </div><div class="note">Model: ${d.model}${d.known_well ? "" : " · this well was not in the training data"}</div></div>`;
 }
 
-document.getElementById("run").onclick = () => { actual = null; run(); };
+// Keep the measured value while the example is unchanged; clear it once the input is edited.
+document.getElementById("body").addEventListener("input", () => { actual = null; });
+document.getElementById("run").onclick = run;
 loadExamples();
 </script>
 </body>
